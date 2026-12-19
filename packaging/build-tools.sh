@@ -13,7 +13,7 @@ pkg_config=$(command -v pkg-config)
 
 mkdir -p "$source_dir" "$tools_dir/bin"
 fetch() {
-    local url=$1 sha256=$2 archive="$source_dir/${1##*/}"
+    local url=$1 sha256=$2 archive="$source_dir/${3:-${1##*/}}"
     if [[ ! -f "$archive" ]]; then
         curl --fail --location --silent --show-error --retry 2 "$url" -o "$archive.part"
         mv "$archive.part" "$archive"
@@ -23,15 +23,15 @@ fetch() {
 
 fetch "https://ffmpeg.org/releases/ffmpeg-$ffmpeg_version.tar.xz" \
     d1406dea139dba8b99409d78222272fe25fe30cc5dad7e11c70874f45e4ed17f
-fetch "https://github.com/mirror/x264/archive/$x264_revision/x264-$x264_revision.tar.gz" \
-    d053c9d86988d6bc78237ca5205865c5ddf99c98ef4cd9927eec8f6d388f6dd9
+fetch "https://codeload.github.com/mirror/x264/tar.gz/$x264_revision" \
+    d053c9d86988d6bc78237ca5205865c5ddf99c98ef4cd9927eec8f6d388f6dd9 "x264-$x264_revision.tar.gz"
 fetch "https://bellard.org/quickjs/quickjs-$quickjs_version.tar.xz" \
     b376e839b322978313d929fd20663b11ba58b75df5a46c126dd19ea2fa70ad2a
 fetch "https://www.nasm.us/pub/nasm/releasebuilds/$nasm_version/macosx/nasm-$nasm_version-macosx.zip" \
     0d29bcd8a5fc617333f4549c7c1f93d1866a4a0915c40359e0a8585bb1a5aa75
 
 # Keep the toolchain independent of libraries installed on the build Mac.
-export MACOSX_DEPLOYMENT_TARGET=11.0
+export MACOSX_DEPLOYMENT_TARGET=10.15
 export PATH="$build_dir/nasm-$nasm_version:/usr/bin:/bin:/usr/sbin:/sbin"
 export PKG_CONFIG_LIBDIR="$tools_dir/lib/pkgconfig"
 unset PKG_CONFIG_PATH

@@ -1298,7 +1298,7 @@ class Window(QWidget):
     def play(self):
         if self.player.source().isEmpty():
             return self.preview()
-        if self.player.isPlaying():
+        if self.player.playbackState() == QMediaPlayer.PlaybackState.PlayingState:
             self.player.pause()
         else:
             self.player.play()

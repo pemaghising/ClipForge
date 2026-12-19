@@ -2,11 +2,11 @@
 
 ## Install on an Intel Mac
 
-1. Open `ClipForge-1.0.0-Intel.dmg` from the GitHub release.
+1. Open `ClipForge-1.0.1-Intel.dmg` from the GitHub release.
 2. Drag **ClipForge** to **Applications**, then open the copied app. The disk image includes first-launch instructions and third-party notices.
 3. Use **Local file** to edit offline or paste an authorized YouTube URL.
 
-The minimum is macOS 11 Big Sur. The DMG includes Python, Qt, FFmpeg, ffprobe, yt-dlp and QuickJS. macOS may ask you to approve the app on first launch because this build is ad hoc signed. For Big Sur, see **System Preferences → Security & Privacy → General**.
+The minimum is macOS 10.15.7 Catalina. The DMG includes Python, Qt, FFmpeg, ffprobe, yt-dlp and QuickJS. macOS may ask you to approve the app on first launch because this build is ad hoc signed. For Catalina, see **System Preferences → Security & Privacy → General**.
 
 ## First edit
 
@@ -29,7 +29,9 @@ Select queue entries to edit them. Switching entries or exporting saves the curr
 
 For a checkout, run `./Launch.command` with uv, FFmpeg with ffprobe, and Deno on your PATH. The launcher creates `.runtime` using Python 3.11 and `requirements.txt`. Logs from the installed app are in `~/Library/Logs/ClipForge.log`. Preferences and downloaded sources are in `~/Library/Application Support/ClipForge`.
 
-On an Intel Mac with Xcode Command Line Tools, uv and pkg-config, run `./package.sh`. The first build downloads dependencies and compiles FFmpeg and QuickJS. The script checks the deployment target of the included Intel binaries and writes the DMG and SHA-256 checksum to `dist/`. Update the macOS dependency lock with the command in the header of `packaging/requirements-macos.txt` when dependencies change.
+On an Intel Mac with Xcode Command Line Tools, uv and pkg-config, run `./package.sh`. The first build downloads dependencies and compiles FFmpeg, OpenCV and QuickJS. The script checks the deployment target of the included Intel binaries and writes the DMG and SHA-256 checksum to `dist/`. Update the macOS dependency lock with the command in the header of `packaging/requirements-macos.txt` when dependencies change. The DMG uses packaging/catalina.in for Qt 6.4.3 and builds OpenCV from source because newer wheels require macOS 11.
+
+After building, run `./packaging/test-dmg.sh` from the repository root in a graphical session. It mounts the DMG, copies the app to a temporary folder, checks its signature and minimum OS, then runs playback, batch and export tests using the bundled tools.
 
 Run from this directory with the desktop session active.
 

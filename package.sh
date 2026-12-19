@@ -12,7 +12,7 @@ for tool in uv pkg-config; do
     command -v "$tool" >/dev/null || { echo "Install $tool to build the DMG." >&2; exit 1; }
 done
 
-build_dir="$PWD/dist/build"
+build_dir="$PWD/dist/catalina"
 mkdir -p "$build_dir"
 work=$(mktemp -d "$build_dir/package.XXXXXX")
 trap 'rm -r -- "$work"' EXIT
@@ -40,7 +40,7 @@ rsync -a --exclude /bin --exclude /PySide6 --exclude __pycache__ "$build_dir/sit
 qt_source="$build_dir/site-packages/PySide6"
 qt="$site/PySide6"
 mkdir -p "$qt/Qt/lib"
-cp "$qt_source"/{__init__.py,_config.py,_git_pyside_version.py,libpyside6.abi3.6.7.dylib} "$qt/"
+cp "$qt_source"/{__init__.py,_config.py,_git_pyside_version.py,libpyside6.abi3.6.4.dylib} "$qt/"
 for module in Core Gui Widgets Network Multimedia MultimediaWidgets; do
     cp "$qt_source/Qt$module.abi3.so" "$qt/"
 done
@@ -54,6 +54,14 @@ for plugin in platforms/libqcocoa.dylib platforms/libqoffscreen.dylib \
     cp "$qt_source/Qt/plugins/$plugin" "$qt/Qt/plugins/$plugin"
 done
 
+# The published OpenCV wheels link libraries built for Big Sur.
+packaging/build-opencv.sh "$build_dir" "$python_source"
+cp "$build_dir"/native/lib/python3/cv2*.so "$site/"
+cp "$build_dir/opencv-4.8.1/LICENSE" "$notices/OpenCV.txt"
+for lib in protobuf zlib quirc; do
+    cp "$build_dir/opencv-4.8.1/3rdparty/$lib/LICENSE" "$notices/$lib.txt"
+done
+
 cp packaging/Info.plist "$contents/"
 install -m 755 packaging/launch-app "$contents/MacOS/ClipForge"
 install -m 755 packaging/yt-dlp "$resources/bin/yt-dlp"
@@ -62,7 +70,7 @@ cp -R assets "$resources/editor/"
 cp "$python/lib/python3.11/LICENSE.txt" "$notices/Python.txt"
 for license in LGPL-3.0-only GPL-3.0-only; do
     curl --fail --location --silent --show-error --retry 2 \
-        "https://raw.githubusercontent.com/qt/qtbase/v6.7.3/LICENSES/$license.txt" \
+        "https://raw.githubusercontent.com/qt/qtbase/v6.4.3/LICENSES/$license.txt" \
         -o "$notices/$license.txt"
 done
 
@@ -83,7 +91,7 @@ mkdir "$stage/Sources"
 cp "$build_dir"/sources/{ffmpeg-*.tar.xz,x264-*.tar.gz,quickjs-*.tar.xz} "$stage/Sources/"
 cp packaging/build-tools.sh "$stage/Sources/"
 
-dmg="$work/ClipForge-1.0.0-Intel.dmg"
+dmg="$work/ClipForge-1.0.1-Intel.dmg"
 hdiutil create -volname ClipForge -srcfolder "$stage" -fs HFS+ -format UDZO "$dmg"
 hdiutil verify "$dmg"
 (

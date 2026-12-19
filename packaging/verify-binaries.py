@@ -1,4 +1,4 @@
-"""Check the native code shipped in an Intel Big Sur app bundle."""
+"""Check the native code shipped in an Intel Catalina app bundle."""
 
 import re
 import subprocess
@@ -44,7 +44,7 @@ for binary in sorted(bundle.rglob("*")):
         re.M,
     )
     minimum = (target[1] or target[2]) if target else "unknown"
-    if not target or version(minimum) > (11, 0, 0):
+    if not target or version(minimum) > (10, 15, 7):
         errors.append(f"{binary.relative_to(bundle)} requires macOS {minimum}")
     # An upstream dylib ID or unused rpath is neither a dependency nor a load.
     for path in load_command.findall(output):
@@ -55,4 +55,4 @@ if errors:
     sys.exit("\n".join(errors))
 if not count:
     sys.exit("No Intel binaries found")
-print(f"Checked {count} Mach-O binaries for Intel macOS 11 compatibility")
+print(f"Checked {count} Mach-O binaries for Intel macOS 10.15.7 compatibility")

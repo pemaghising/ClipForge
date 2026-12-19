@@ -37,6 +37,12 @@ for _ in range(90):
     q.processEvents()
     time.sleep(0.02)
 print(w.player.position(), w.player.errorString(), w.status.text(), flush=True)
+if QApplication.platformName() == "cocoa":
+    assert w.player.position() > 0, w.player.errorString()
+    w.play()
+    assert w.player.playbackState() == QMediaPlayer.PlaybackState.PausedState
+    w.play()
+    assert w.player.playbackState() == QMediaPlayer.PlaybackState.PlayingState
 w.add()
 w.start.setText("1")
 w.add()
