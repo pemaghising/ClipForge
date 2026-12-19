@@ -1,0 +1,4 @@
+laugh.wav, laugh-short.wav — excerpts of "Laughter.ogg" by ezwa, Wikimedia Commons, public domain.
+https://commons.wikimedia.org/wiki/File:Laughter.ogg
+
+rimshot.wav, boom.wav, scratch.wav, sad-trombone.wav, pop.wav — synthesized by make_sfx.py, original.

@@ -1,0 +1,8 @@
+Find up to 10 funny, shareable moments from recent Nepali podcasts, recorded livestreams, interviews, gaming and Nepali creators worldwide. Search in Nepali, Romanized Nepali and English. Prefer the last 7 days and footage cleared for reuse. Verify each 10–45 second clip from the video or timed transcript. Include the setup, punchline and reaction. Never guess links or times.
+
+Return ONLY one plain-text code block for the entire batch. Each video starts with its clean YouTube URL on its own line, followed by one line per clip. Repeat for every video in the same block.
+
+https://www.youtube.com/watch?v=VIDEO_ID
+HH:MM:SS - HH:MM:SS | Nepali hook | Nepali caption | #Tag1 #Tag2 #Tag3
+
+Use original video timestamps. Write a natural 4–8 word Devanagari hook without emojis, one short caption and 3–5 relevant hashtags. Replace every placeholder. No headings, explanations, citations, scores or extra lines. If nothing is verified, return only NO VERIFIED CLIPS.

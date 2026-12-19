@@ -1,0 +1,11 @@
+#!/bin/bash
+set -e
+
+resources="$(cd -- "$(dirname -- "$0")/../Resources" && pwd -P)"
+export PATH="$resources/bin:/usr/bin:/bin:/usr/sbin:/sbin"
+export LC_ALL=en_US.UTF-8
+export QT_MEDIA_BACKEND=darwin
+
+mkdir -p "$HOME/Library/Logs"
+exec "$resources/python/bin/python3.11" -EsB "$resources/editor/main.py" "$@" \
+    >> "$HOME/Library/Logs/ClipForge.log" 2>&1

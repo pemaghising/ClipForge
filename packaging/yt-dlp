@@ -1,0 +1,6 @@
+#!/bin/bash
+set -e
+
+tools="$(cd -- "$(dirname -- "$0")" && pwd -P)"
+exec "$tools/../python/bin/python3.11" -IB -m yt_dlp \
+    --no-js-runtimes --js-runtimes "quickjs:$tools/qjs" "$@"

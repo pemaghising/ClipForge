@@ -1,0 +1,8 @@
+.runtime/
+.venv/
+__pycache__/
+*.app/
+.DS_Store
+.ruff_cache/
+dist/
+sample.mp4
