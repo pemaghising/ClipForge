@@ -1,91 +1,71 @@
-# ClipForge for Intel Mac
+<p align="center">
+  <img src="assets/ClipForge.png" width="104" alt="">
+</p>
+<h1 align="center">ClipForge</h1>
+<p align="center"><strong>Turn timestamps into vertical clips on your own device.</strong></p>
+<p align="center">
+  <a href="https://github.com/pemaghising/ClipForge/releases/latest"><img alt="Latest release" src="https://img.shields.io/github/v/release/pemaghising/ClipForge?style=flat-square&color=7254dc"></a>
+  <a href="LICENSE"><img alt="MIT license" src="https://img.shields.io/badge/license-MIT-23856d?style=flat-square"></a>
+  <a href="https://github.com/pemaghising/ClipForge/releases"><img alt="Available for Intel Mac and Android arm64" src="https://img.shields.io/badge/Intel_Mac_%C2%B7_Android_arm64-303447?style=flat-square"></a>
+</p>
+<p align="center">
+  <a href="https://github.com/pemaghising/ClipForge/releases/download/v1.0.2/ClipForge-1.0.2-Intel.dmg"><strong>Download for Intel Mac</strong></a> ·
+  <a href="https://github.com/pemaghising/ClipForge/releases/download/v1.0.2/ClipForge-1.0.1-android-arm64.apk"><strong>Try the Android preview</strong></a> ·
+  <a href="docs/guide.md">User guide</a>
+</p>
 
-## Install on an Intel Mac
+ClipForge takes a local video or an authorized YouTube range and turns it into a **1080 × 1920 MP4** for Shorts, Reels or TikTok. Write an opening line, animate it, and export a whole queue with one style. The desktop editor works offline with local footage.
 
-1. Open `ClipForge-1.0.2-Intel.dmg` from the GitHub release.
-2. Drag **ClipForge** to **Applications**, then open the copied app. The disk image includes first-launch instructions and third-party notices.
-3. Use **Local file** to edit offline or paste an authorized YouTube URL.
+![ClipForge on macOS with two clips queued and the animated hook editor open beside an Earthrise preview](docs/images/editor.png)
 
-The minimum is macOS 10.15.7 Catalina. The DMG includes Python, Qt, FFmpeg, ffprobe, yt-dlp and QuickJS. macOS may ask you to approve the app on first launch because this build is ad hoc signed. For Catalina, see **System Preferences → Security & Privacy → General**.
+## Choose the frame
 
-## First edit
+**Crop** fills the screen. **Fit** keeps the whole shot. **Blur** fills the margins with a softened copy of the footage. The three previews below came from the same source, rendered with ClipForge.
 
-1. Paste an HTTPS YouTube link for footage you have permission to download and reuse. Enter **In** and **Out** in seconds or HH:MM:SS.sss and click **Download range**. That downloads the section for editing and keeps the original video timestamps. The downloader may read extra data near the cut to align it. Cached sections limit editing to the downloaded range. Use **Full video** to download the complete source for clips spread across the video, or **Local file** to open footage you already have.
-2. Enter a topic before customizing text. Changing the topic regenerates the hook and post. Suggestions come from local templates, the source title and available chapter headings. Check them before posting.
-3. Choose a style. Hook controls adjust the text, font, hex colors and timing. Drag on the layout to reposition. Leave the hook empty to disable it. The layout updates after a brief pause. Render preview generates a looping 360 × 640 movie for playback and scrubbing.
-4. Choose Output folder or use ~/Movies/ClipForge. Export clip makes a fresh folder with clip.mp4, cover.jpg, post.txt and edit.json. Original silent videos stay silent unless you add music.
-5. Save project for later. Project files reference local media. Keep the original files and cached downloads. Only open trusted projects. Preferences save when you close the window.
+<p align="center"><img src="docs/images/layouts.gif" width="810" alt="Three animated Earthrise clips side by side, showing Crop, Fit and Blur with different hook colors and entrances"></p>
 
-## Batch editing
+On Mac, **Auto Frame** follows a face, **Speaker** estimates who’s talking from mouth movement, and **Split screen** stacks two people. Preview the result before exporting, especially when faces overlap.
 
-Paste batch accepts lines like these with optional topic text.
+## Install
 
-    0 - 2.5 | How colors work
-    00:03 - 00:06 | A second example
+| Platform | Download | First launch |
+| --- | --- | --- |
+| Intel Mac · macOS 10.15.7+ | [DMG 1.0.2](https://github.com/pemaghising/ClipForge/releases/download/v1.0.2/ClipForge-1.0.2-Intel.dmg) | Drag ClipForge into Applications. The app is ad hoc signed. See the included Read Me for first-launch instructions. |
+| Android · arm64 · Android 12+ | [APK 1.0.1](https://github.com/pemaghising/ClipForge/releases/download/v1.0.2/ClipForge-1.0.1-android-arm64.apk) | Open the APK in Files. This debug-signed preview has passed host-side engine tests. Physical device testing is pending. |
 
-Select queue entries to edit them. Switching entries or exporting saves the current edits. Add range creates another entry from the current fields, preserving the previous stored entry. Export all processes the queue sequentially. Cancel keeps completed clips. If a job fails, check the output folder for completed jobs and export the failed entry separately.
+[Release notes, SHA-256 checksums and source archives](https://github.com/pemaghising/ClipForge/releases/latest)
 
-## Develop and build the DMG
+## Make two clips on Mac
 
-For a checkout, run `./Launch.command` with uv, FFmpeg with ffprobe, and Deno on your PATH. The launcher creates `.runtime` using Python 3.11 and `requirements.txt`. Logs from the installed app are in `~/Library/Logs/ClipForge.log`. Preferences and downloaded sources are in `~/Library/Application Support/ClipForge`.
+1. Download the six-second [sample video](demo.mp4) and open it with **Local file**.
+2. Click **Paste batch** and enter two ranges. The text after each bar gives the hook generator a topic.
 
-On an Intel Mac with Xcode Command Line Tools, uv and pkg-config, run `./package.sh`. The first build downloads dependencies and compiles FFmpeg, OpenCV and QuickJS. The script checks the deployment target of the included Intel binaries and writes the DMG and SHA-256 checksum to `dist/`. Update the macOS dependency lock with the command in the header of `packaging/requirements-macos.txt` when dependencies change. The DMG uses packaging/catalina.in for Qt 6.4.3 and builds OpenCV from source because newer wheels require macOS 11.
+   ```text
+   00:00 - 00:03 | Color in motion
+   00:03 - 00:06 | Spot the difference
+   ```
 
-After building, run `./packaging/test-dmg.sh` from the repository root in a graphical session. It mounts the DMG, copies the app to a temporary folder, checks its signature and minimum OS, then runs playback, batch and export tests using the bundled tools.
+3. Select a clip. In **Hook**, edit the wording, highlight a word and choose an entrance. Drag the text in the preview to position it.
+4. Use **Render preview** to check motion and sound. Choose **Output folder**, then **Export all**.
 
-Run from this directory with the desktop session active.
+Each desktop clip gets its own folder with `clip.mp4`, `cover.jpg`, `post.txt` and `edit.json`. The post includes suggested copy and tags. Clips use H.264 video and AAC audio when present.
 
-    .runtime/bin/python test_render.py
-    .runtime/bin/python test_edges.py
-    .runtime/bin/python test_production.py
-    .runtime/bin/python smoke.py
+For a long YouTube video, enter **In** and **Out** and choose **Download range**. The editor keeps the original timestamps. Use **Full video** when the clips are far apart. Only download footage you have permission to reuse.
 
-The first test refreshes sample.mp4 using synthetic demo.mp4. The smoke test opens a temporary editor window. The media pipeline attempts H.264 VideoToolbox first and retries with two-thread libx264 veryfast. Blur runs at 180 × 320. Each export is probed before publication. Export speed and memory vary with source resolution. Use short selections for quick previews.
+## How it works
 
-## Auto Frame
+- **Local editing.** FFmpeg handles video and audio. Local templates use your topic, source title and chapters to suggest hooks and post text. Hooks are editable titles. ClipForge has no speech transcription or automatic subtitles.
+- **Network access.** YouTube search, comments and downloads use the network. Editing requires no ClipForge account, API key or cloud rendering service.
+- **Two interfaces.** The Mac editor uses PySide6. The Android preview uses Jetpack Compose and Chaquopy to run the shared Python engine. On Android, share a YouTube link to ClipForge, fetch the section and export on the phone.
 
-Choose your preset first, then select **Style → Framing → Auto Frame**. At 0% extra zoom, the crop already fills the vertical canvas. Increase Auto Frame zoom for a closer view. Render preview to see the camera follow faces. The first pass samples small frames locally using OpenCV YuNet. Preview and export reuse the same tracking data while the project is open.
+[See pacing and branding controls](docs/guide.md#auto-frame) · [Learn Auto Produce](docs/guide.md#auto-produce-options) · [Build from source](docs/guide.md#develop-and-build-the-dmg)
 
-With several faces visible, the crop favors a prominent face near the previous position. It holds position through missed detections and uses Crop focus if the entire clip has no visible face. It does not analyze speech.
+## Contribute
 
-## Studio workflow
+[Report a reproducible bug](https://github.com/pemaghising/ClipForge/issues/new/choose) or [read the contribution guide](CONTRIBUTING.md). Android device reports are especially helpful. Include the phone model, Android version and the last step that worked.
 
-1. **Search** accepts English and Nepali queries. Choose Trending Nepal to rank recent Nepal-related results by estimated age and views. Hidden gems inspects up to five results for views relative to followers and likes. Scores are local estimates out of 100. Upload times can be approximate. Watchlist checks the selected saved creator's latest uploads on demand.
-2. **Comments** checks up to 60 top comments for timestamps, combines those with chapters, and proposes 30 seconds per comment. Use Watch to review the moment. **Edit → Find reaction moments** checks visible mouth movement and audio peaks in the loaded selection. Selecting a suggestion sets a shorter range and opens a preview.
-3. **Style → Speaker** estimates the speaker from mouth movement. **Split screen** stacks two visible people. A clip with no detected pair falls back to Fit. Use Auto Frame for individual close-ups. All tracking runs on reduced-size frames.
-4. **Hook → Preview hook** renders up to four seconds. **Edit** controls pause trimming, jump cuts, punch-ins, slowed replay, a blended loop, voice cleanup, logo, username and cover frame. Fast jump cuts use a shorter silence threshold. Replay adds up to two seconds. Loop blends the opening third of a second into the ending. Check the rendered preview for timing. Save named style stores branding with your typography.
-5. **Auto Produce** accepts one authorized YouTube URL and several lines like `03:30 - 04:05 | Custom hook`. Leave the hook blank to use the chapter or title. It reuses cached ranges when possible and exports one at a time. Auto Produce defaults to Top / bottom. The upper panel shows the left side and the lower panel shows the right side with a small overlap on landscape footage. The hook sits on the seam. Choose Use editor settings for other layouts. Automatic pacing cleans up audio and trims pauses.
+## License and credits
 
-Local processing uses no speech recognition or subtitles. Reaction suggestions and speaker switches are estimates. Review them before publishing. Run `.runtime/bin/python test_production.py` for the combined audio and video timing check.
+ClipForge’s original source code is available under the [MIT License](LICENSE). [Third-party notices](docs/third-party.md) cover the bundled tools, fonts, model and audio.
 
-### Auto Produce options
-
-- **Framing:** Top / bottom, Split screen (faces), Full video on black, Full video on blur, or editor settings.
-- **Ending meme:** built-in reactions (😂 हाहाहा, 🤣 LOL, 💀 I'm dead, 😳 Wait what?, 😐 Bruh) or any GIF/MP4/PNG placed in `~/Movies/ClipForge/Memes`.
-- **Meme sound:** Auto picks a match (laugh, ba-dum-tss, boom, record scratch, sad trombone). Override it or choose No sound. GIF/MP4 memes keep their own audio. Sources are listed in `assets/sfx/CREDITS.txt`.
-- **Show hook text:** turn off for a clean video; the hook still goes into `post.txt`.
-- Pause trimming cuts sound and picture at identical timestamps, so lip sync is preserved.
-
-## Android (APK)
-
-`android/` holds a Chaquopy app that runs the same `engine.py` on the phone, with
-its own arm64 build of FFmpeg and ffprobe. Nothing is sent off the device.
-
-```sh
-packaging/build-android-tools.sh .android-build 8   # FFmpeg + x264 for arm64-v8a
-packaging/build-apk.sh debug                        # -> release/ClipForge-1.0.1-android-arm64.apk
-packaging/test-android-bridge.py                    # engine checks on the Android code path
-```
-
-The build needs a JDK 17, the Android SDK with NDK 26, and Gradle 8.7; set
-`JAVA_HOME`, `ANDROID_HOME` and `ANDROID_NDK` if they are not under
-`~/android-toolchain`.
-
-Requirements: arm64 phone on Android 12 or newer. Install by sideloading — a
-YouTube downloader cannot be listed on Google Play.
-
-Differences from the Mac app: Auto Frame, Speaker and Split screen need OpenCV,
-which has no current Android wheel, so those framings are desktop only. Encoding
-is libx264 on the CPU because FFmpeg's MediaCodec encoder needs a JVM handle a
-subprocess cannot get. Fonts are the bundled open licence faces (Anton, Archivo
-Black, Bebas Neue, Oswald, Noto Sans Devanagari) rather than the macOS system set.
+Screenshots and previews use a slow zoom over [Earthrise, Apollo 8](https://commons.wikimedia.org/wiki/File:NASA-Apollo8-Dec24-Earthrise.jpg), photographed by William Anders, NASA.
