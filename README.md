@@ -9,14 +9,18 @@
   <a href="https://github.com/pemaghising/ClipForge/releases"><img alt="Available for Intel Mac and Android arm64" src="https://img.shields.io/badge/Intel_Mac_%C2%B7_Android_arm64-303447?style=flat-square"></a>
 </p>
 <p align="center">
-  <a href="https://github.com/pemaghising/ClipForge/releases/download/v1.0.2/ClipForge-1.0.2-Intel.dmg"><strong>Download for Intel Mac</strong></a> ·
-  <a href="https://github.com/pemaghising/ClipForge/releases/download/v1.0.2/ClipForge-1.0.1-android-arm64.apk"><strong>Try the Android preview</strong></a> ·
+  <a href="https://github.com/pemaghising/ClipForge/releases/download/v1.0.3/ClipForge-1.0.3-Intel.dmg"><strong>Download for Intel Mac</strong></a> ·
+  <a href="https://github.com/pemaghising/ClipForge/releases/download/v1.0.3/ClipForge-1.0.2-android-arm64.apk"><strong>Try the Android preview</strong></a> ·
   <a href="docs/guide.md">User guide</a>
 </p>
 
 ClipForge takes a local video or an authorized YouTube range and turns it into a **1080 × 1920 MP4** for Shorts, Reels or TikTok. Write an opening line, animate it, and export a whole queue with one style. The desktop editor works offline with local footage.
 
 ![ClipForge on macOS with two clips queued and the animated hook editor open beside an Earthrise preview](docs/images/editor.png)
+
+## Open with a highlight
+
+Paste a YouTube link, turn on **Open loop** and choose at least three seconds. ClipForge opens with a teaser, plays the setup and replays the highlight in slow motion. To reveal an answer during the replay, enter `What broke? => The dart!` in **Hook**. [Open loop and batch examples](docs/guide.md#open-loop)
 
 ## Choose the frame
 
@@ -30,8 +34,8 @@ On Mac, **Auto Frame** follows a face, **Speaker** estimates who’s talking fro
 
 | Platform | Download | First launch |
 | --- | --- | --- |
-| Intel Mac · macOS 10.15.7+ | [DMG 1.0.2](https://github.com/pemaghising/ClipForge/releases/download/v1.0.2/ClipForge-1.0.2-Intel.dmg) | Drag ClipForge into Applications. The app is ad hoc signed. See the included Read Me for first-launch instructions. |
-| Android · arm64 · Android 12+ | [APK 1.0.1](https://github.com/pemaghising/ClipForge/releases/download/v1.0.2/ClipForge-1.0.1-android-arm64.apk) | Open the APK in Files. This debug-signed preview has passed host-side engine tests. Physical device testing is pending. |
+| Intel Mac · macOS 10.15.7+ | [DMG 1.0.3](https://github.com/pemaghising/ClipForge/releases/download/v1.0.3/ClipForge-1.0.3-Intel.dmg) | Drag ClipForge into Applications. The app is ad hoc signed. See the included Read Me for first-launch instructions. |
+| Android · arm64 · Android 12+ | [APK 1.0.2](https://github.com/pemaghising/ClipForge/releases/download/v1.0.3/ClipForge-1.0.2-android-arm64.apk) | Open the APK in Files. This debug-signed preview has passed host-side engine tests. Physical device testing is pending. |
 
 [Release notes, SHA-256 checksums and source archives](https://github.com/pemaghising/ClipForge/releases/latest)
 

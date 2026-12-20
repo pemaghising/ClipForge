@@ -2,7 +2,7 @@
 
 ## Install on an Intel Mac
 
-1. Open `ClipForge-1.0.2-Intel.dmg` from the GitHub release.
+1. Open `ClipForge-1.0.3-Intel.dmg` from the GitHub release.
 2. Drag **ClipForge** to **Applications**, then open the copied app. The disk image includes first-launch instructions and third-party notices.
 3. Use **Local file** to edit offline or paste an authorized YouTube URL.
 
@@ -15,6 +15,16 @@ The minimum is macOS 10.15.7 Catalina. The DMG includes Python, Qt, FFmpeg, ffpr
 3. Choose a style. Hook controls adjust the text, font, hex colors and timing. Drag on the layout to reposition. Leave the hook empty to disable it. The layout updates after a brief pause. Render preview generates a looping 360 × 640 movie for playback and scrubbing.
 4. Choose Output folder or use ~/Movies/ClipForge. Export clip makes a fresh folder with clip.mp4, cover.jpg, post.txt and edit.json. Original silent videos stay silent unless you add music.
 5. Save project for later. Project files reference local media. Keep the original files and cached downloads. Only open trusted projects. Preferences save when you close the window.
+
+## Open loop
+
+1. Enable **Open loop** under the YouTube link on Mac or Android. Choose a range of at least three seconds that includes the setup and the payoff.
+2. In **Hook**, enter a question. Add `=>` and an optional closing line to show the answer over the replay. For example, `प्रियंका किन झस्किइन्? => डार्ट नै भाँचियो!`.
+3. On Mac, use **Render preview** to check the selected moment. Adjust the range if needed. Export when the timing feels right.
+
+ClipForge plays a teaser, the selected range and a slow replay. It blends the ending back into the opening. The Mac editor looks for visible reactions first. Both platforms can use an audio peak or fall back to a point three quarters through the selection.
+
+In Mac **Auto Produce**, enable **Open loop** to use the replay in place of an ending meme. Paste the YouTube link followed by one line per clip, such as `00:10 - 00:22 | What broke? => The dart!`.
 
 ## Batch editing
 
@@ -75,7 +85,7 @@ its own arm64 build of FFmpeg and ffprobe. Video rendering runs on the device. D
 
 ```sh
 packaging/build-android-tools.sh .android-build 8   # FFmpeg + x264 for arm64-v8a
-packaging/build-apk.sh debug                        # -> release/ClipForge-1.0.1-android-arm64.apk
+packaging/build-apk.sh debug                        # -> release/ClipForge-1.0.2-android-arm64.apk
 .runtime/bin/python packaging/test-android-bridge.py # engine checks on the Android code path
 ```
 

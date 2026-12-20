@@ -103,6 +103,16 @@ private fun Screen(model: ClipViewModel) {
 private fun ClipTab(state: UiState, model: ClipViewModel) {
     Field("YouTube link", state.url, { v -> model.update { it.copy(url = v) } },
         placeholder = "https://www.youtube.com/watch?v=…")
+    Row(verticalAlignment = Alignment.CenterVertically) {
+        Switch(checked = state.style.openLoop, onCheckedChange = {
+            model.setStyle(state.style.copy(openLoop = it))
+        })
+        Spacer(Modifier.width(12.dp))
+        Text("Open loop · teaser + slow replay", color = Color.White, fontSize = 14.sp)
+    }
+    if (state.style.openLoop) {
+        Text("Choose at least 3 seconds. In Hook, type Question? => Answer for a closing line.", color = Muted)
+    }
     Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
         Box(Modifier.weight(1f)) {
             Field("Start", state.start, { v -> model.update { it.copy(start = v) } },

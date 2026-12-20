@@ -64,6 +64,17 @@ class Listener:
         progress.append((stage, value))
 
 
+# Exercise the packages actually available on the phone.
+sys.modules["numpy"] = None
+question = json.loads(cfbridge.suggest(media, "0", "3"))["question"]
+assert question.endswith("?")
+story = dict(style, open_loop=True, hook="What changed? => The colors!")
+story_out = work / "story.mp4"
+cfbridge.export(media, "0", "3", json.dumps(story), str(story_out), Listener())
+story_info = cfbridge._engine.probe(story_out)
+assert 5.7 < story_info["duration"] < 6.1, story_info
+assert abs(story_info["duration"] - story_info["audio_duration"]) < 0.12
+
 out = work / "clip.mp4"
 cfbridge.export(media, "0.5", "3.5", json.dumps(style), str(out), Listener())
 info = cfbridge._engine.probe(out)

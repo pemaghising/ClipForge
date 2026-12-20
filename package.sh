@@ -92,7 +92,7 @@ mkdir "$stage/Sources"
 cp "$build_dir"/sources/{ffmpeg-*.tar.xz,x264-*.tar.gz,quickjs-*.tar.xz} "$stage/Sources/"
 cp packaging/build-tools.sh "$stage/Sources/"
 
-dmg="$work/ClipForge-1.0.2-Intel.dmg"
+dmg="$work/ClipForge-1.0.3-Intel.dmg"
 cp packaging/ClipForge.icns "$stage/.VolumeIcon.icns"
 SetFile -a C "$stage"
 hdiutil create -volname ClipForge -srcfolder "$stage" -fs HFS+ -format UDZO "$dmg"

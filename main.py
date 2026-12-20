@@ -120,6 +120,14 @@ class Window(QWidget):
         self.quality = QComboBox()
         self.quality.addItems(["1080", "720", "1440", "2160"])
         left.addWidget(self.url)
+        self.open_loop = QCheckBox("Open loop · teaser + slow replay")
+        self.open_loop.setToolTip("Start with a highlight, play the setup, then replay the highlight and blend back. Minimum 3 seconds.")
+        self.fields["open_loop"] = self.open_loop
+        left.addWidget(self.open_loop)
+        hint = QLabel("Hook format: Question? => Answer")
+        hint.setVisible(False)
+        self.open_loop.toggled.connect(hint.setVisible)
+        left.addWidget(hint)
         row(
             left,
             self.quality,
@@ -343,6 +351,7 @@ class Window(QWidget):
             if previous.get("animation") == "Pop":
                 previous["animation"] = "Reveal"
             self.cfg["motion_version"] = 2
+        self.open_loop.toggled.connect(self.toggle_story)
         self.restore(previous)
         preset.textActivated.connect(self.preset)
         for w in (self.start, self.end):
@@ -406,6 +415,21 @@ class Window(QWidget):
         if c.isValid():
             w.setText(c.name())
 
+    def toggle_story(self, enabled):
+        for key in ("loop", "replay"):
+            self.fields[key].setEnabled(not enabled)
+        if self.m:
+            old = post(self.m, self.range_start(), self.note.text(), self.index, not enabled)[0]
+            if self.hook.toPlainText() == old:
+                self.hook.setPlainText(self.auto()[0])
+        self.changed()
+
+    def range_start(self):
+        try:
+            return self.range()[0]
+        except ValueError:
+            return source_bounds(self.m)[0]
+
     def values(self):
         return {
             k: (
@@ -451,7 +475,7 @@ class Window(QWidget):
             self, "Load style", "Style", list(styles), 0, False
         )
         if ok:
-            self.restore(styles[name])
+            self.restore({"open_loop": False, **styles[name]})
 
     def cache(self):
         if self.worker:
@@ -623,6 +647,8 @@ class Window(QWidget):
             self.logo.setText(path)
 
     def preview_hook(self):
+        if self.open_loop.isChecked():
+            return self.preview()
         try:
             a, b, s, _ = self.job()
         except ValueError as error:
@@ -742,6 +768,13 @@ class Window(QWidget):
         prompt = button("Copy Gemini prompt", copy_prompt)
         row(box, prompt, button("Paste reply", paste))
         box.addWidget(data, 1)
+        story = QCheckBox("Open loop · teaser + slow replay (3s minimum)")
+        story.setChecked(self.open_loop.isChecked())
+        box.addWidget(story)
+        story_help = QLabel("Example: 00:10 - 00:22 | What broke? => The dart!\nReplaces the ending meme with a replay and a blended loop.")
+        story_help.setVisible(story.isChecked())
+        story.toggled.connect(story_help.setVisible)
+        box.addWidget(story_help)
         box.addWidget(status)
         import memes
 
@@ -807,6 +840,12 @@ class Window(QWidget):
         pacing = QCheckBox("Clean voice and trim pauses")
         pacing.setChecked(self.cfg.get("auto_pacing", True))
         box.addWidget(pacing)
+        def story_controls(enabled):
+            meme.setEnabled(not enabled)
+            sound.setEnabled(not enabled and meme.currentText() != memes.NONE)
+
+        story.toggled.connect(story_controls)
+        story_controls(story.isChecked())
         submit = button("Produce MP4s", dialog.accept, True)
         row(box, button("Cancel", dialog.reject), submit)
 
@@ -824,10 +863,14 @@ class Window(QWidget):
             except ValueError as error:
                 status.setText(str(error))
                 return
+            if story.isChecked() and any(c[2] - c[1] < 3 for c in clips):
+                status.setText("Open loop needs at least 3 seconds per clip.")
+                return
             videos = len({c[0] for c in clips})
             status.setText(f"Videos  {videos}     ·     Clips  {len(clips)}")
             submit.setEnabled(True)
 
+        story.toggled.connect(validate)
         data.textChanged.connect(validate)
         if self.cfg.get("last_batch"):
             previous = self.cfg["last_batch"]
@@ -860,6 +903,7 @@ class Window(QWidget):
             style["layout"] = chosen
         elif style["layout"] == "Auto":
             style["layout"] = "Auto Frame"
+        style["open_loop"] = story.isChecked()
         style["meme"] = meme.currentText()
         style["meme_sound"] = sound.currentText()
         style["show_hook"] = hook_text.isChecked()
@@ -1097,7 +1141,7 @@ class Window(QWidget):
         self.start.setText(f"{start:.3f}".rstrip("0").rstrip("."))
         self.end.setText(f"{end:.3f}".rstrip("0").rstrip("."))
         self.note.clear()
-        hook, copy = post(m, start)
+        hook, copy = post(m, start, open_loop=self.open_loop.isChecked())
         self.hook.setPlainText(hook)
         self.post.setPlainText(copy)
         self.changed()
@@ -1125,7 +1169,7 @@ class Window(QWidget):
 
     def auto(self):
         try:
-            return post(self.m, self.range()[0], self.note.text(), self.index)
+            return post(self.m, self.range()[0], self.note.text(), self.index, self.open_loop.isChecked())
         except ValueError:
             return ("", "")
 
@@ -1145,7 +1189,7 @@ class Window(QWidget):
         except ValueError:
             return
         choices = [
-            post(self.m, t, "", i)
+            post(self.m, t, "", i, self.open_loop.isChecked())
             for t in [0] + [c["start_time"] for c in self.m.get("chapters") or []]
             for i in range(5)
         ]
@@ -1205,7 +1249,9 @@ class Window(QWidget):
             first = self.queue.count()
             start, end = source_bounds(self.m)
             for a, b, n in rows(data, end, start):
-                h, p = post(self.m, a, n)
+                h, p = post(self.m, a, n, open_loop=self.open_loop.isChecked())
+                if n and self.open_loop.isChecked():
+                    h = n
                 self.append((a, b, dict(self.values(), hook=h), p), n)
             if first < self.queue.count():
                 self.queue.setCurrentRow(first)
@@ -1225,7 +1271,7 @@ class Window(QWidget):
         (a, b, s, p), note = self.saved[i]
         self.start.setText(str(a))
         self.end.setText(str(b))
-        self.restore(s)
+        self.restore({"open_loop": False, **s})
         self.note.setText(note)
         self.hook.setPlainText(s["hook"])
         self.post.setPlainText(p)

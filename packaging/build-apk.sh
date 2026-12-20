@@ -31,7 +31,7 @@ cd "$root/android"
 
 apk=$(find app/build/outputs/apk -name "*.apk" -newermt '-10 minutes' | head -1)
 mkdir -p "$root/release"
-out="$root/release/ClipForge-1.0.1-android-arm64.apk"
+out="$root/release/ClipForge-1.0.2-android-arm64.apk"
 cp "$apk" "$out"
 ( cd "$root/release" && shasum -a 256 "$(basename "$out")" | tee "$(basename "$out").sha256" )
 ls -lh "$out"

@@ -70,7 +70,8 @@ def suggest(media_json, start, end, index=0):
     """Return a hook, title, caption and tags for the clip."""
     media = json.loads(media_json)
     hook, post_text = _engine.post(media, _engine.seconds(start), "", int(index))
-    return json.dumps({"hook": hook, "post": post_text})
+    question, _ = _engine.post(media, _engine.seconds(start), open_loop=True)
+    return json.dumps({"hook": hook, "question": question, "post": post_text})
 
 
 def export(media_json, start, end, style_json, out_path, listener=None):
@@ -105,7 +106,11 @@ def export_batch(media_json, rows, folder, style_json, listener=None):
     jobs = []
     for a, b, note in _engine.rows(rows, end, start):
         hook, post_text = _engine.post(media, a, note, len(jobs))
-        jobs.append((a, b, dict(style, hook=style.get("hook") or hook), post_text))
+        if style.get("open_loop"):
+            hook = note or style.get("hook") or _engine.post(media, a, open_loop=True)[0]
+        else:
+            hook = style.get("hook") or hook
+        jobs.append((a, b, dict(style, hook=hook), post_text))
     # export_batch raises if any clip fails and otherwise returns the folder.
     written = _engine.export_batch(media, jobs, folder, _reporter(listener), _cancel)
     return json.dumps({"count": len(jobs), "folder": str(written)})

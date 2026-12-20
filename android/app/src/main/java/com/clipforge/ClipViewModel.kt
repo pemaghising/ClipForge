@@ -29,11 +29,13 @@ data class Style(
     val pan: Int = 50,
     val blur: Int = 12,
     val contrast: Int = 100,
+    val openLoop: Boolean = false,
     val normalize: Boolean = true,
     val quality: String = "Balanced",
     val musicVolume: Int = 10,
 ) {
     fun toJson(): String = JSONObject().apply {
+        put("open_loop", openLoop)
         put("hook", hook); put("layout", layout); put("font", font)
         put("nepali_font", "Noto Sans Devanagari")
         put("animation", animation); put("color", color); put("accent", accent)
@@ -56,6 +58,8 @@ data class UiState(
     val stage: String = "Ready",
     val progress: Float = 0f,
     val busy: Boolean = false,
+    val suggestedHook: String = "",
+    val suggestedQuestion: String = "",
     val post: String = "",
     val lastOutput: String? = null,
     val error: String? = null,
@@ -92,7 +96,13 @@ class ClipViewModel(app: Application) : AndroidViewModel(app) {
     fun update(block: (UiState) -> UiState) { _state.value = block(_state.value) }
 
     fun setStyle(style: Style) {
-        _state.value = _state.value.copy(style = style)
+        val current = _state.value
+        val switched = current.style.openLoop != style.openLoop
+        val automatic = style.hook == current.suggestedHook || style.hook == current.suggestedQuestion
+        val next = if (switched && automatic) {
+            style.copy(hook = if (style.openLoop) current.suggestedQuestion else current.suggestedHook)
+        } else style
+        _state.value = current.copy(style = next)
         prefs.edit().putString("style", style.toJson()).apply()
     }
 
@@ -111,6 +121,7 @@ class ClipViewModel(app: Application) : AndroidViewModel(app) {
             hold = o.optInt("hold", d.hold), zoom = o.optInt("zoom", d.zoom),
             pan = o.optInt("pan", d.pan), blur = o.optInt("blur", d.blur),
             contrast = o.optInt("contrast", d.contrast),
+            openLoop = o.optBoolean("open_loop", false),
             normalize = o.optBoolean("normalize", d.normalize),
             quality = o.optString("quality", d.quality),
             musicVolume = o.optInt("music_volume", d.musicVolume),
@@ -136,9 +147,13 @@ class ClipViewModel(app: Application) : AndroidViewModel(app) {
             media = media,
             stage = "Clip ready",
             post = suggestion.getString("post"),
-            style = if (_state.value.style.hook.isBlank())
-                _state.value.style.copy(hook = suggestion.getString("hook"))
-            else _state.value.style,
+            suggestedHook = suggestion.getString("hook"),
+            suggestedQuestion = suggestion.getString("question"),
+            style = _state.value.style.let { style ->
+                if (style.hook.isBlank() || style.hook == s.suggestedHook || style.hook == s.suggestedQuestion) {
+                    style.copy(hook = suggestion.getString(if (style.openLoop) "question" else "hook"))
+                } else style
+            },
         )
     }
 

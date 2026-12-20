@@ -4,7 +4,7 @@ from pathlib import Path
 from tempfile import TemporaryDirectory
 from PIL import Image, ImageDraw, ImageFilter, ImageOps
 
-from cfplatform import FFMPEG
+from cfplatform import ANDROID, FFMPEG
 
 ANIMATIONS = [
     "Reveal",
@@ -25,10 +25,8 @@ ANIMATIONS = [
 
 
 def levels(media, offset, duration, run, report, event):
-    import numpy as np
-
     if not media["audio"]:
-        return np.array([])
+        return []
     report("Measuring audio", 0)
     with TemporaryDirectory() as tmp:
         path = Path(tmp) / "level.raw"
@@ -57,7 +55,20 @@ def levels(media, offset, duration, run, report, event):
             event,
         )
         if path.stat().st_size < 1600:
-            return np.array([])
+            return []
+        if ANDROID:
+            from array import array
+            from math import log10
+
+            # The arm64 APK uses little-endian PCM and ships without NumPy.
+            values = []
+            with path.open("rb") as pcm:
+                while len(block := pcm.read(1600)) == 1600:
+                    energy = sum(x * x for x in array("h", block))
+                    values.append(10 * log10(1 + energy / 800) - 90.31)
+            return values
+        import numpy as np
+
         samples = np.memmap(path, dtype="<i2", mode="r")
         blocks = samples[: len(samples) // 800 * 800].reshape(-1, 800)
         # One RMS measurement per tenth of a second.
@@ -71,11 +82,11 @@ def levels(media, offset, duration, run, report, event):
 
 
 def decisions(db, style, duration):
+    gaps, accents = [], []
+    if ANDROID or len(db) < 5 or max(db) < -50:
+        return gaps, accents
     import numpy as np
 
-    gaps, accents = [], []
-    if len(db) < 5 or max(db) < -50:
-        return gaps, accents
     if style.get("silence") or style.get("jump"):
         threshold = min(-32, np.percentile(db, 85) - 24)
         boundaries = np.flatnonzero(np.diff(np.r_[False, db < threshold, False]))
@@ -90,6 +101,39 @@ def decisions(db, style, duration):
         if len(accents) >= max(1, int(duration / 7)):
             break
     return gaps, accents
+
+
+def story_peak(db, reactions, duration):
+    """Prefer a visible reaction after the setup, then sound or the final quarter."""
+    candidates = [(t, score) for t, score in reactions if duration * .35 <= t < duration - .2]
+    if candidates:
+        return max(candidates, key=lambda item: item[1])[0]
+    first = round(duration * 3.5)
+    later = db[first:-2]
+    if len(later) and max(later) > -50 and max(later) - min(later) > 3:
+        return (first + max(range(len(later)), key=later.__getitem__)) / 10
+    return duration * .75
+
+
+def prepend_teaser(graph, audio, width, height, length):
+    """Use a second seek so the decoder need not buffer the entire clip."""
+    graph += (
+        f",setsar=1[story];[1:V:0]fps=30,split[teaserWide][teaserBack];"
+        f"[teaserBack]scale=180:320:force_original_aspect_ratio=increase,crop=180:320,"
+        f"boxblur=12:1,eq=brightness=-0.2,scale={width}:{height}[wash];"
+        f"[teaserWide]scale={width}:{height}:force_original_aspect_ratio=decrease:"
+        "force_divisible_by=2[teaserFront];[wash][teaserFront]overlay=(W-w)/2:(H-h)/2,setsar=1,"
+        f"tpad=stop_mode=clone:stop_duration={length},trim=duration={length},setpts=PTS-STARTPTS[intro];"
+        "[intro][story]concat=n=2:v=1:a=0,fps=30"
+    )
+    if audio:
+        graph += (
+            f"[joined];[1:a:0]aresample=48000,apad=whole_dur={length},atrim=duration={length},"
+            f"asetpts=PTS-STARTPTS,afade=out:st={length-.06}:d=0.06[lead];"
+            f"[lead]{audio}concat=n=2:v=0:a=1[storyaudio];[joined]null"
+        )
+        audio = "[storyaudio]"
+    return graph, audio
 
 
 def edit_graph(graph, media, style, duration, width, height, db, reaction=None):

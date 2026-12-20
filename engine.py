@@ -5,7 +5,7 @@ from pathlib import Path
 from urllib.parse import urlparse, urlencode
 from PIL import Image, ImageDraw, ImageFont
 
-from cfplatform import ROOT, CACHE, FONTS, FFMPEG, FFPROBE, HW_ENCODER, HW_ARGS
+from cfplatform import ANDROID, ROOT, CACHE, FONTS, FFMPEG, FFPROBE, HW_ENCODER, HW_ARGS
 
 CACHE.mkdir(parents=True, exist_ok=True)
 PRESETS = {
@@ -55,7 +55,7 @@ def rows(data, duration, start=0):
     return result
 
 
-def post(m, a, note="", i=0):
+def post(m, a, note="", i=0, open_loop=False):
     chapter = next(
         (
             c["title"]
@@ -64,6 +64,8 @@ def post(m, a, note="", i=0):
         ),
         None,
     )
+    if open_loop:
+        note = note.partition("=>")[0].strip()
     topic = (note or chapter or m["title"]).split(" | ")[0].strip()[:95]
     words = re.findall(r"[^\W_]+", topic)
     short = topic if len(topic) <= 44 else " ".join(words[:5])[:42]
@@ -79,6 +81,13 @@ def post(m, a, note="", i=0):
         "Let’s talk about " + short,
         "A moment from " + short,
     ][i % 5]
+    if open_loop:
+        if short.endswith(("?", "？")):
+            hook = short
+        elif re.search(r"[\u0900-\u097f]", topic):
+            hook = ["त्यसपछि के भयो?", "तपाईंले याद गर्नुभयो?", "किन यस्तो भयो?"][i % 3]
+        else:
+            hook = ["What happened next?", "Did you catch it?", "What would you do?"][i % 3]
     tags = list(
         dict.fromkeys(
             "#" + w.capitalize()
@@ -655,6 +664,14 @@ def render(m, a, b, s, out, report, event, mode="export", software=False):
     W, H = (1080, 1920) if mode in ("export", "cover") else (360, 640)
     if mode == "cover":
         mode = "still"
+    story = s.get("open_loop", False)
+    payoff = ""
+    if story:
+        question, _, payoff = s["hook"].partition("=>")
+        s = dict(s, hook=question.strip(), hold=min(s["hold"] or 3, 3))
+        if mode != "still" and duration < 3:
+            raise ValueError("Choose at least 3 seconds for Open loop, or turn it off.")
+        s.update(replay=True, loop=True, meme="")
     layout = s["layout"]
     if layout == "Top / bottom":
         s = dict(s, zoom=0, punch=False, y=50)
@@ -730,12 +747,14 @@ def render(m, a, b, s, out, report, event, mode="export", software=False):
                 crop = framing.crop_filter(m, points, s, Path(tmp) / "crop.txt", W, H)
             filt = filt.replace("{tracking_crop}", crop)
         voice = None
+        inputs = 1
         if mode != "still":
             db = []
             if any(s.get(k) for k in ("jump", "silence", "punch", "replay")):
                 db = production.levels(m, a - start, duration, run, report, event)
             reaction = None
-            if s.get("replay") and duration > 1:
+            reactions = []
+            if s.get("replay") and duration > 1 and not ANDROID:
                 import framing
 
                 reactions = framing.track(
@@ -743,11 +762,20 @@ def render(m, a, b, s, out, report, event, mode="export", software=False):
                 )
                 if reactions:
                     reaction = max(reactions, key=lambda x: x[1])[0]
+            if story:
+                reaction = production.story_peak(db, reactions, duration)
+                teaser = min(45, max(36, round(duration * 6))) / 30
+                offset = min(duration - teaser, max(0, reaction - .25))
+                src += ["-ss", str(a - start + offset), "-t", str(teaser), "-i", m["path"]]
+                inputs += 1
             filt, duration, label = production.edit_graph(
                 filt, m, s, duration, W, H, db, reaction
             )
             if m["audio"]:
                 voice = label
+            if story:
+                filt, voice = production.prepend_teaser(filt, voice, W, H, teaser)
+                duration += teaser
         if layout == "Split screen" and s["y"] == 17:
             s = dict(s, y=50)
         layer = tmp + "/title.png"
@@ -794,9 +822,20 @@ def render(m, a, b, s, out, report, event, mode="export", software=False):
                 # Fade at a stable size before the frame-by-frame pop scaling.
                 title_filters += f",fade=in:st=0:d={min(0.12, end / 4)}:alpha=1,fade=out:st={max(0, end - 0.2)}:d=0.2:alpha=1"
             slide = f"+{H * 0.04}*exp(-12*t)" if anim == "Slide" else ""
-            filt += f"[v];[1:v]{frame_filters or (title_filters + title_scale)}"
+            filt += f"[v];[{inputs}:v]{frame_filters or (title_filters + title_scale)}"
             filt += f"[txt];[v][txt]overlay=x='(W-w)*{s['x'] / 100}':y='(H-h)*{s['y'] / 100}{slide}':enable='lt(t,{end})'"
-        inputs = 2 if height else 1
+            inputs += 1
+        if payoff.strip() and mode != "still":
+            answer = Path(tmp) / "payoff.png"
+            text_layer(dict(s, hook=payoff.strip(), keyword=""), answer)
+            src += ["-i", str(answer)]
+            reveal = duration - 2
+            filt += (
+                f"[beforeAnswer];[{inputs}:v]scale={W * 8 // 9}:-1[answer];"
+                f"[beforeAnswer][answer]overlay=x=(W-w)*{s['x']/100}:y=(H-h)*{s['y']/100}:"
+                f"enable='between(t,{reveal},{duration-.36})'"
+            )
+            inputs += 1
         if s.get("handle", "").strip() or s.get("logo"):
             production.brand_layer(s, Path(tmp), text_layer)
             src += ["-i", tmp + "/brand.png"]
@@ -1060,14 +1099,16 @@ def auto_produce(url, data, quality, style, folder, report, event):
             media = youtube(
                 source, quality, progress, event, (a, b), metadata=metadata[source]
             )
-            suggestion, copy = post(media, a, hook)
+            suggestion, copy = post(media, a, hook, open_loop=style.get("open_loop", False))
             if caption or tags:
                 copy = "\n\n".join(
-                    part for part in (hook or suggestion, caption, tags) if part
+                    part for part in (hook.partition("=>")[0].strip() or suggestion, caption, tags) if part
                 )
             options = dict(
                 style, hook=(hook or suggestion) if style.get("show_hook", True) else ""
             )
+            if options.get("open_loop"):
+                options["meme"] = ""
             if options["layout"] == "Auto":
                 options["layout"] = "Top / bottom"
             if options["layout"] == "Top / bottom":
