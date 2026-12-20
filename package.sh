@@ -65,7 +65,8 @@ done
 cp packaging/Info.plist "$contents/"
 install -m 755 packaging/launch-app "$contents/MacOS/ClipForge"
 install -m 755 packaging/yt-dlp "$resources/bin/yt-dlp"
-cp main.py engine.py production.py framing.py memes.py gemini.txt "$resources/editor/"
+cp packaging/ClipForge.icns "$resources/"
+cp main.py cfplatform.py engine.py production.py framing.py memes.py gemini.txt "$resources/editor/"
 cp -R assets "$resources/editor/"
 cp "$python/lib/python3.11/LICENSE.txt" "$notices/Python.txt"
 for license in LGPL-3.0-only GPL-3.0-only; do
@@ -91,7 +92,9 @@ mkdir "$stage/Sources"
 cp "$build_dir"/sources/{ffmpeg-*.tar.xz,x264-*.tar.gz,quickjs-*.tar.xz} "$stage/Sources/"
 cp packaging/build-tools.sh "$stage/Sources/"
 
-dmg="$work/ClipForge-1.0.1-Intel.dmg"
+dmg="$work/ClipForge-1.0.2-Intel.dmg"
+cp packaging/ClipForge.icns "$stage/.VolumeIcon.icns"
+SetFile -a C "$stage"
 hdiutil create -volname ClipForge -srcfolder "$stage" -fs HFS+ -format UDZO "$dmg"
 hdiutil verify "$dmg"
 (

@@ -6,3 +6,9 @@ __pycache__/
 .ruff_cache/
 dist/
 sample.mp4
+.android-build/
+release/
+android/.gradle/
+android/build/
+android/app/build/
+android/local.properties

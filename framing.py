@@ -4,6 +4,8 @@ from functools import lru_cache
 from pathlib import Path
 import subprocess
 
+from cfplatform import FFMPEG
+
 import cv2
 import numpy as np
 
@@ -40,7 +42,7 @@ def track(
     ratio = min(480 / width, 288 / height)
     w, h = max(2, round(width * ratio)), max(2, round(height * ratio))
     command = [
-        "ffmpeg",
+        FFMPEG,
         "-nostdin",
         "-v",
         "error",

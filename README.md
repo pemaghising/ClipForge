@@ -2,7 +2,7 @@
 
 ## Install on an Intel Mac
 
-1. Open `ClipForge-1.0.1-Intel.dmg` from the GitHub release.
+1. Open `ClipForge-1.0.2-Intel.dmg` from the GitHub release.
 2. Drag **ClipForge** to **Applications**, then open the copied app. The disk image includes first-launch instructions and third-party notices.
 3. Use **Local file** to edit offline or paste an authorized YouTube URL.
 
@@ -65,3 +65,27 @@ Local processing uses no speech recognition or subtitles. Reaction suggestions a
 - **Meme sound:** Auto picks a match (laugh, ba-dum-tss, boom, record scratch, sad trombone). Override it or choose No sound. GIF/MP4 memes keep their own audio. Sources are listed in `assets/sfx/CREDITS.txt`.
 - **Show hook text:** turn off for a clean video; the hook still goes into `post.txt`.
 - Pause trimming cuts sound and picture at identical timestamps, so lip sync is preserved.
+
+## Android (APK)
+
+`android/` holds a Chaquopy app that runs the same `engine.py` on the phone, with
+its own arm64 build of FFmpeg and ffprobe. Nothing is sent off the device.
+
+```sh
+packaging/build-android-tools.sh .android-build 8   # FFmpeg + x264 for arm64-v8a
+packaging/build-apk.sh debug                        # -> release/ClipForge-1.0.1-android-arm64.apk
+packaging/test-android-bridge.py                    # engine checks on the Android code path
+```
+
+The build needs a JDK 17, the Android SDK with NDK 26, and Gradle 8.7; set
+`JAVA_HOME`, `ANDROID_HOME` and `ANDROID_NDK` if they are not under
+`~/android-toolchain`.
+
+Requirements: arm64 phone on Android 12 or newer. Install by sideloading — a
+YouTube downloader cannot be listed on Google Play.
+
+Differences from the Mac app: Auto Frame, Speaker and Split screen need OpenCV,
+which has no current Android wheel, so those framings are desktop only. Encoding
+is libx264 on the CPU because FFmpeg's MediaCodec encoder needs a JVM handle a
+subprocess cannot get. Fonts are the bundled open licence faces (Anton, Archivo
+Black, Bebas Neue, Oswald, Noto Sans Devanagari) rather than the macOS system set.

@@ -4,6 +4,8 @@ from pathlib import Path
 from tempfile import TemporaryDirectory
 from PIL import Image, ImageDraw, ImageFilter, ImageOps
 
+from cfplatform import FFMPEG
+
 ANIMATIONS = [
     "Reveal",
     "Mask Reveal",
@@ -32,7 +34,7 @@ def levels(media, offset, duration, run, report, event):
         path = Path(tmp) / "level.raw"
         run(
             [
-                "ffmpeg",
+                FFMPEG,
                 "-v",
                 "error",
                 "-nostdin",

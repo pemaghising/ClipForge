@@ -1,4 +1,4 @@
-ClipForge 1.0.1 for Intel Mac
+ClipForge 1.0.2 for Intel Mac
 Requires macOS 10.15.7 Catalina or newer.
 
 1. Drag ClipForge to Applications.

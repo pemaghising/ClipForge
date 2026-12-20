@@ -11,6 +11,7 @@ import wave
 from pathlib import Path
 
 import numpy as np
+from cfplatform import FFMPEG
 
 SR = 48000
 OUT = Path(__file__).with_name("assets") / "sfx"
@@ -127,7 +128,7 @@ def write(name, x, peak=0.9):
 def laugh(source, name, start, length):
     subprocess.run(
         [
-            "ffmpeg", "-v", "error", "-y", "-ss", str(start), "-t", str(length), "-i", source,
+            FFMPEG, "-v", "error", "-y", "-ss", str(start), "-t", str(length), "-i", source,
             "-ac", "1", "-ar", str(SR),
             "-af", f"afade=in:d=0.05,afade=out:st={length - 0.4}:d=0.4,loudnorm=I=-16:TP=-1.5",
             "-ar", str(SR), str(OUT / f"{name}.wav"),

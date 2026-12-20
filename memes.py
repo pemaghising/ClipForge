@@ -6,8 +6,9 @@ from pathlib import Path
 
 from PIL import Image, ImageDraw, ImageFont
 
-FOLDER = Path.home() / "Movies" / "ClipForge" / "Memes"
-EMOJI_FONT = "/System/Library/Fonts/Apple Color Emoji.ttc"
+from cfplatform import EMOJI_FONT, FFPROBE, MOVIES
+
+FOLDER = MOVIES / "ClipForge" / "Memes"
 FILE_TYPES = (".gif", ".mp4", ".mov", ".webm", ".m4v", ".png", ".jpg", ".jpeg")
 NONE = "No meme"
 
@@ -69,7 +70,7 @@ def choices():
 def _probe(path):
     out = subprocess.run(
         [
-            "ffprobe",
+            FFPROBE,
             "-v",
             "error",
             "-show_entries",

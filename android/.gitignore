@@ -1,0 +1,9 @@
+.gradle/
+build/
+local.properties
+app/src/main/jniLibs/
+app/src/main/python/engine.py
+app/src/main/python/cfplatform.py
+app/src/main/python/framing.py
+app/src/main/python/memes.py
+app/src/main/python/production.py

@@ -5,10 +5,9 @@ from pathlib import Path
 from urllib.parse import urlparse, urlencode
 from PIL import Image, ImageDraw, ImageFont
 
-ROOT = Path.home() / "Library/Application Support/ClipForge"
-CACHE = ROOT / "Sources"
+from cfplatform import ROOT, CACHE, FONTS, FFMPEG, FFPROBE, HW_ENCODER, HW_ARGS
+
 CACHE.mkdir(parents=True, exist_ok=True)
-FONTS = Path("/System/Library/Fonts/Supplemental")
 PRESETS = {
     "Viral Hook": ("Auto", "Impact", "Reveal", "#ffdb45", 17, 0),
     "Podcast": ("Blur", "Arial Black", "Reveal", "#91f3cc", 20, 0),
@@ -102,7 +101,7 @@ def probe(path):
     p = json.loads(
         sp.check_output(
             [
-                "ffprobe",
+                FFPROBE,
                 "-v",
                 "error",
                 "-show_streams",
@@ -563,7 +562,12 @@ def text_layer(s, path, bands=None):
     if len(s["hook"]) > 320:
         raise ValueError("Use a shorter hook (320 characters maximum)")
     if re.search(r"[\u0900-\u097f]", s["hook"]):
-        return devanagari_layer(s, words, path, bands)
+        try:
+            return devanagari_layer(s, words, path, bands)
+        except ImportError:
+            # Android has no Qt; fall through to the Pillow renderer using the
+            # bundled Devanagari face.
+            s = dict(s, font="Noto Sans Devanagari")
     draw = ImageDraw.Draw(Image.new("L", (1, 1)))
     for size in range(s["size"], 15, -2):
         font = ImageFont.truetype(str(FONTS / (s["font"] + ".ttf")), size)
@@ -657,7 +661,7 @@ def render(m, a, b, s, out, report, event, mode="export", software=False):
     if layout == "Auto":
         layout = "Blur" if m["w"] > m["h"] * 0.8 else "Crop"
     src = [
-        "ffmpeg",
+        FFMPEG,
         "-nostdin",
         "-v",
         "error",
@@ -905,9 +909,8 @@ def render(m, a, b, s, out, report, event, mode="export", software=False):
                 if sw
                 else [
                     "-c:v",
-                    "h264_videotoolbox",
-                    "-allow_sw",
-                    "0",
+                    HW_ENCODER,
+                    *HW_ARGS,
                     "-b:v",
                     rate if W == 1080 else "1300k",
                 ]
@@ -963,7 +966,7 @@ def export_batch(m, jobs, folder, report, event, first_number=1):
                 )
                 run(
                     [
-                        "ffmpeg",
+                        FFMPEG,
                         "-v",
                         "error",
                         "-ss",

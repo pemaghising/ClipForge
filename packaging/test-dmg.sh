@@ -5,7 +5,7 @@ test_dir=$(mktemp -d "$project/dist/catalina/release-test.XXXXXX")
 mount="$test_dir/disk"
 mkdir -p "$mount" "$test_dir/Applications With Spaces" "$test_dir/home" "$test_dir/tests"
 trap 'hdiutil detach "$mount" >/dev/null' EXIT
-hdiutil attach -readonly -nobrowse -mountpoint "$mount" "$project/dist/ClipForge-1.0.1-Intel.dmg"
+hdiutil attach -readonly -nobrowse -mountpoint "$mount" "$project/dist/ClipForge-1.0.2-Intel.dmg"
 test "$(readlink "$mount/Applications")" = /Applications
 test -f "$mount/Read Me.txt"
 app="$test_dir/Applications With Spaces/ClipForge.app"

@@ -88,7 +88,10 @@ class Window(QWidget):
         root.setContentsMargins(18, 12, 18, 14)
         top = QHBoxLayout()
         root.addLayout(top)
-        top.addWidget(QLabel('<b style="font-size:21px;color:white">◩  ClipForge</b>'))
+        logo = QLabel()
+        logo.setPixmap(QApplication.windowIcon().pixmap(QSize(36, 36), self.devicePixelRatioF()))
+        top.addWidget(logo)
+        top.addWidget(QLabel('<b style="font-size:21px;color:white">ClipForge</b>'))
         top.addStretch()
         top.addWidget(heading("9 : 16     /     1080 × 1920     /     30 FPS"))
         self.folderBtn = button("Output folder", self.choose)
@@ -1341,6 +1344,7 @@ def app():
     q = QApplication(sys.argv)
     register_nepali_fonts(q)
     q.setApplicationName("ClipForge")
+    q.setWindowIcon(QIcon(str(Path(__file__).parent / "assets" / "ClipForge.png")))
     q.setStyle("Fusion")
     q.setStyleSheet("""
     QWidget {background:#0e0f13;color:#ebebf2;font:13px 'Helvetica Neue'}
